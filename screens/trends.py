@@ -1,322 +1,67 @@
-
-"""Monthly SLA and KPI Trends.
-
-Uses the existing synthetic monthly performance dataset.
-No live integrations or AI-generated figures.
-"""
-
+"""Monthly SLA and KPI trends with consistent enterprise visual styling."""
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+LAYOUT={"template":"plotly_white","paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","font":{"family":"Inter, Arial","color":"#52647A","size":12},"margin":{"l":12,"r":15,"t":28,"b":12},"xaxis":{"showgrid":False,"linecolor":"#DCE4ED"},"yaxis":{"gridcolor":"#EDF1F5","zeroline":False},"hovermode":"x unified","hoverlabel":{"bgcolor":"#10243D","font_color":"white"}}
 
 def render_trends(performance):
-    """Render six-month service delivery performance trends."""
-
-    st.title("Monthly SLA & KPI Trends")
-
-    st.caption(
-        "Six-month service performance intelligence | "
-        "Synthetic demonstration data"
-    )
-
-    # Maintain the original month sequence.
-    month_order = list(performance["Month"].drop_duplicates())
-
-    data = performance.copy()
-
-    data["Month"] = pd.Categorical(
-        data["Month"],
-        categories=month_order,
-        ordered=True,
-    )
-
-    data = data.sort_values(["Month", "Service"])
-
-    latest_month = month_order[-1]
-    previous_month = month_order[-2] if len(month_order) > 1 else None
-
-    latest = data[data["Month"] == latest_month]
-
-    previous = (
-        data[data["Month"] == previous_month]
-        if previous_month
-        else pd.DataFrame()
-    )
-
-    # --------------------------------------------------
-    # EXECUTIVE KPI SUMMARY
-    # --------------------------------------------------
-
-    st.subheader("Performance snapshot")
-
-    avg_sla = latest["SLA Met (%)"].mean()
-    avg_availability = latest["Availability (%)"].mean()
-    incidents = int(latest["Major Incidents"].sum())
-
-    sla_delta = None
-    availability_delta = None
-
-    if not previous.empty:
-        sla_delta = (
-            avg_sla - previous["SLA Met (%)"].mean()
-        )
-
-        availability_delta = (
-            avg_availability
-            - previous["Availability (%)"].mean()
-        )
-
-    c1, c2, c3 = st.columns(3)
-
-    c1.metric(
-        "Average SLA achievement",
-        f"{avg_sla:.1f}%",
-        (
-            f"{sla_delta:+.1f} pp"
-            if sla_delta is not None else None
-        ),
-    )
-
-    c2.metric(
-        "Average availability",
-        f"{avg_availability:.2f}%",
-        (
-            f"{availability_delta:+.2f} pp"
-            if availability_delta is not None else None
-        ),
-    )
-
-    c3.metric(
-        "Major incidents",
-        incidents,
-        help=f"Total incidents recorded in {latest_month}",
-    )
-
-    st.divider()
-
-    # --------------------------------------------------
-    # SERVICE FILTER
-    # --------------------------------------------------
-
-    st.subheader("Service performance")
-
-    services = ["All services"] + sorted(
-        data["Service"].unique().tolist()
-    )
-
-    selected_service = st.selectbox(
-        "Select service",
-        services,
-    )
-
-    chart_data = data.copy()
-
-    if selected_service != "All services":
-        chart_data = chart_data[
-            chart_data["Service"] == selected_service
-        ]
-
-    # --------------------------------------------------
-    # SLA TREND
-    # --------------------------------------------------
-
-    st.markdown("### SLA achievement trend")
-
-    sla_fig = px.line(
-        chart_data,
-        x="Month",
-        y="SLA Met (%)",
-        color="Service",
-        markers=True,
-        category_orders={"Month": month_order},
-        labels={
-            "Month": "Reporting month",
-            "SLA Met (%)": "SLA achievement (%)",
-            "Service": "Service",
-        },
-    )
-
-    sla_fig.add_hline(
-        y=95,
-        line_dash="dash",
-        line_color="#27965A",
-        annotation_text="Green target: 95%",
-    )
-
-    sla_fig.update_layout(
-        template="plotly_white",
-        height=370,
-        hovermode="x unified",
-        margin=dict(l=15, r=15, t=35, b=15),
-        legend_title_text="Service",
-    )
-
-    st.plotly_chart(
-        sla_fig,
-        use_container_width=True,
-    )
-
-    st.caption(
-        "Green target: 95%. Amber threshold: 90%. "
-        "Below 90% is Red."
-    )
-
-    # --------------------------------------------------
-    # AVAILABILITY TREND
-    # --------------------------------------------------
-
-    st.markdown("### Service availability trend")
-
-    availability_fig = px.line(
-        chart_data,
-        x="Month",
-        y="Availability (%)",
-        color="Service",
-        markers=True,
-        category_orders={"Month": month_order},
-        labels={
-            "Month": "Reporting month",
-            "Availability (%)": "Availability (%)",
-            "Service": "Service",
-        },
-    )
-
-    availability_fig.add_hline(
-        y=99.90,
-        line_dash="dash",
-        line_color="#27965A",
-        annotation_text="Green target: 99.90%",
-    )
-
-    availability_fig.update_layout(
-        template="plotly_white",
-        height=370,
-        hovermode="x unified",
-        margin=dict(l=15, r=15, t=35, b=15),
-        legend_title_text="Service",
-    )
-
-    st.plotly_chart(
-        availability_fig,
-        use_container_width=True,
-    )
-
-    # --------------------------------------------------
-    # MAJOR INCIDENT TREND
-    # --------------------------------------------------
-
-    st.markdown("### Major incident movement")
-
-    incident_data = (
-        data.groupby(
-            "Month",
-            observed=True,
-            as_index=False,
-        )["Major Incidents"]
-        .sum()
-    )
-
-    incident_fig = px.bar(
-        incident_data,
-        x="Month",
-        y="Major Incidents",
-        text="Major Incidents",
-        category_orders={"Month": month_order},
-        labels={
-            "Month": "Reporting month",
-            "Major Incidents": "Incident count",
-        },
-    )
-
-    incident_fig.update_layout(
-        template="plotly_white",
-        height=320,
-        showlegend=False,
-        margin=dict(l=15, r=15, t=30, b=15),
-    )
-
-    st.plotly_chart(
-        incident_fig,
-        use_container_width=True,
-    )
-
-    # --------------------------------------------------
-    # LATEST SERVICE COMPARISON
-    # --------------------------------------------------
-
-    st.markdown("### Latest month service comparison")
-
-    comparison = latest[
-        [
-            "Service",
-            "Owner",
-            "Availability (%)",
-            "SLA Met (%)",
-            "Major Incidents",
-        ]
-    ].copy()
-
-    st.dataframe(
-        comparison,
-        use_container_width=True,
-        hide_index=True,
-    )
-
-    # --------------------------------------------------
-    # GOVERNANCE INSIGHT
-    # --------------------------------------------------
-
-    st.subheader("Performance observations")
-
-    if previous_month:
-
-        for service in sorted(data["Service"].unique()):
-
-            service_data = data[
-                data["Service"] == service
-            ]
-
-            current_row = service_data[
-                service_data["Month"] == latest_month
-            ]
-
-            previous_row = service_data[
-                service_data["Month"] == previous_month
-            ]
-
-            if current_row.empty or previous_row.empty:
-                continue
-
-            current_sla = float(
-                current_row["SLA Met (%)"].iloc[0]
-            )
-
-            previous_sla = float(
-                previous_row["SLA Met (%)"].iloc[0]
-            )
-
-            movement = current_sla - previous_sla
-
-            if movement < 0:
-                st.warning(
-                    f"**{service}:** SLA achievement declined "
-                    f"by {abs(movement):.1f} percentage points."
-                )
-
-            elif movement > 0:
-                st.success(
-                    f"**{service}:** SLA achievement improved "
-                    f"by {movement:.1f} percentage points."
-                )
-
-            else:
-                st.info(
-                    f"**{service}:** SLA achievement remained unchanged."
-                )
-
-    st.caption(
-        "All figures are calculated from the existing synthetic "
-        "monthly performance dataset. Trends are descriptive, "
-        "not predictive."
-    )
+    st.markdown('<div class="eyebrow">PERFORMANCE / SIX-MONTH VIEW</div>',unsafe_allow_html=True)
+    st.title("SLA & service trends")
+    st.caption("Track service-level delivery, availability and major-incident movement over time.")
+    month_order=list(performance["Month"].drop_duplicates())
+    data=performance.copy()
+    data["Month"]=pd.Categorical(data["Month"],categories=month_order,ordered=True)
+    data=data.sort_values(["Month","Service"])
+    latest_month=month_order[-1]
+    previous_month=month_order[-2] if len(month_order)>1 else None
+    latest=data[data["Month"]==latest_month]
+    previous=data[data["Month"]==previous_month] if previous_month else pd.DataFrame()
+    avg_sla=latest["SLA Met (%)"].mean()
+    avg_avail=latest["Availability (%)"].mean()
+    incidents=int(latest["Major Incidents"].sum())
+    sla_delta=avg_sla-previous["SLA Met (%)"].mean() if not previous.empty else None
+    avail_delta=avg_avail-previous["Availability (%)"].mean() if not previous.empty else None
+    a,b,c=st.columns(3)
+    a.metric(f"Average SLA · {latest_month}",f"{avg_sla:.1f}%",f"{sla_delta:+.1f} pp vs prior month" if sla_delta is not None else None,delta_color="normal")
+    b.metric(f"Average availability · {latest_month}",f"{avg_avail:.2f}%",f"{avail_delta:+.2f} pp vs prior month" if avail_delta is not None else None,delta_color="normal")
+    c.metric("Major incidents",incidents,help=f"Total major incidents recorded in {latest_month}.")
+    st.markdown("### Service-level performance")
+    selected=st.selectbox("Focus service",["All services"]+sorted(data["Service"].unique().tolist()),label_visibility="collapsed")
+    chart=data if selected=="All services" else data[data["Service"]==selected]
+    left,right=st.columns(2,gap="large")
+    with left:
+        st.markdown("#### SLA achievement")
+        fig=px.line(chart,x="Month",y="SLA Met (%)",color="Service",markers=True,category_orders={"Month":month_order},color_discrete_sequence=["#087E80","#397DA5","#D49A3D","#6B78A8"])
+        fig.add_hline(y=95,line_dash="dot",line_color="#16936F",annotation_text="95% target")
+        fig.update_layout(**LAYOUT,height=340,yaxis_title="SLA achievement (%)",legend_title_text="")
+        fig.update_traces(line_width=3,marker_size=7)
+        st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False})
+    with right:
+        st.markdown("#### Availability")
+        fig=px.line(chart,x="Month",y="Availability (%)",color="Service",markers=True,category_orders={"Month":month_order},color_discrete_sequence=["#087E80","#397DA5","#D49A3D","#6B78A8"])
+        fig.add_hline(y=99.90,line_dash="dot",line_color="#16936F",annotation_text="99.90% target")
+        fig.update_layout(**LAYOUT,height=340,yaxis_title="Availability (%)",legend_title_text="")
+        fig.update_traces(line_width=3,marker_size=7)
+        st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False})
+    st.markdown("### Major-incident movement")
+    monthly=data.groupby("Month",observed=True,as_index=False)["Major Incidents"].sum()
+    fig=px.bar(monthly,x="Month",y="Major Incidents",text="Major Incidents",category_orders={"Month":month_order},color_discrete_sequence=["#397DA5"])
+    fig.update_layout(**LAYOUT,height=280,showlegend=False,yaxis_title="Incident count")
+    fig.update_traces(textposition="outside",cliponaxis=False)
+    st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False})
+    st.markdown("### Latest reporting period")
+    comparison=latest[["Service","Owner","Availability (%)","SLA Met (%)","Major Incidents"]].copy()
+    st.dataframe(comparison,hide_index=True,use_container_width=True)
+    st.markdown("### Service movement commentary")
+    for service in sorted(data["Service"].unique()):
+        rows=data[data["Service"]==service]
+        if not previous_month: continue
+        now=rows[rows["Month"]==latest_month]["SLA Met (%)"]
+        prior=rows[rows["Month"]==previous_month]["SLA Met (%)"]
+        if now.empty or prior.empty: continue
+        movement=float(now.iloc[0]-prior.iloc[0])
+        if movement<0: st.warning(f"**{service}** · SLA declined by {abs(movement):.1f} percentage points.")
+        elif movement>0: st.success(f"**{service}** · SLA improved by {movement:.1f} percentage points.")
+        else: st.info(f"**{service}** · SLA was unchanged.")
+    st.caption("Figures are calculated from synthetic monthly data. Trends are descriptive, not predictive.")
