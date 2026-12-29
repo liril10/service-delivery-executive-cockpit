@@ -1,328 +1,105 @@
-
-import html
-import textwrap
-
+"""Service Delivery Executive Cockpit — synthetic portfolio demonstration."""
 import streamlit as st
 
 from data.demo_data import monthly_performance
+from data.governance_data import operational_snapshot, risk_register
 from services.scorecard import scorecard
 from screens.trends import render_trends
-
+from screens.governance import render_governance, render_risk_register
 
 st.set_page_config(
-    page_title="Service Delivery Executive Cockpit",
+    page_title="Service Delivery | Executive Cockpit",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-
-# --------------------------------------------------
-# DESIGN
-# --------------------------------------------------
-
-st.markdown(
-    """
-    <style>
-    .stApp {
-        background-color: #F3F5F8;
-        color: #17243A;
-    }
-
-    .block-container {
-        max-width: 1240px;
-        padding-top: 1.7rem;
-        padding-bottom: 2.5rem;
-    }
-
-    h1, h2, h3 {
-        color: #14243B !important;
-    }
-
-    div[data-testid="stMetric"] {
-        background: #FFFFFF;
-        border: 1px solid #DCE3EC;
-        border-radius: 12px;
-        padding: 16px;
-    }
-
-    div[data-testid="stMetricLabel"],
-    div[data-testid="stMetricLabel"] p {
-        color: #526176 !important;
-    }
-
-    div[data-testid="stMetricValue"] {
-        color: #14243B !important;
-        font-weight: 700;
-    }
-
-    .section-note {
-        color: #5C6878;
-        font-size: 0.92rem;
-    }
-
-    .status-pill {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 700;
-    }
-
-    .status-green {
-        background: #DDF3E6;
-        color: #17643A;
-    }
-
-    .status-amber {
-        background: #FFF0CC;
-        color: #805600;
-    }
-
-    .status-red {
-        background: #FADDDD;
-        color: #982B2B;
-    }
-
-    .service-card {
-        background: white;
-        border: 1px solid #E1E6ED;
-        border-left: 5px solid #8793A3;
-        border-radius: 12px;
-        padding: 16px;
-        margin-bottom: 12px;
-    }
-
-    .service-card.green {
-        border-left-color: #27965A;
-    }
-
-    .service-card.amber {
-        border-left-color: #D69A19;
-    }
-
-    .service-card.red {
-        border-left-color: #C84747;
-    }
-
-    .service-name {
-        color: #17243A;
-        font-size: 1.05rem;
-        font-weight: 700;
-    }
-
-    .service-owner {
-        color: #657184;
-        font-size: 0.85rem;
-        margin: 8px 0 12px;
-    }
-
-    .service-values {
-        color: #344258;
-        font-size: 0.88rem;
-        line-height: 1.8;
-        margin-top: 10px;
-    }
-
-    @media (max-width: 640px) {
-        .block-container {
-            padding-left: 0.8rem;
-            padding-right: 0.8rem;
-        }
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-# --------------------------------------------------
-# DATA
-# --------------------------------------------------
+st.markdown("""
+<style>
+.stApp { background: #F4F6FA; color: #17243A; }
+.block-container { max-width: 1440px; padding-top: 1.5rem; padding-bottom: 3rem; }
+h1,h2,h3 { color: #14243B !important; letter-spacing: -.02em; }
+[data-testid="stMetric"] { background:#fff; border:1px solid #DFE5ED; border-radius:13px; padding:16px 18px; box-shadow:0 2px 8px rgba(20,36,59,.035); }
+[data-testid="stMetricLabel"] { color:#617087 !important; }
+[data-testid="stMetricValue"] { color:#14243B !important; font-weight:750; }
+[data-testid="stSidebar"] { background:#101D32; }
+[data-testid="stSidebar"] * { color:#E9EFF8; }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color:#B9C6D8; }
+.eyebrow { color:#52708F; font-size:.76rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; margin-bottom:.35rem; }
+.subtle { color:#68778C; font-size:.92rem; }
+.hero { background:linear-gradient(115deg,#142A48,#1D4567); color:#fff; padding:25px 28px; border-radius:16px; margin:0 0 22px; }
+.hero h1 { color:#fff !important; margin:0 0 6px; font-size:2rem; }
+.hero p { color:#D5E3F2; margin:0; }
+.section-card { background:#fff; border:1px solid #E1E7EF; border-radius:13px; padding:16px 18px; }
+div[data-testid="stDataFrame"] { border:1px solid #E1E7EF; border-radius:10px; overflow:hidden; }
+hr { border-color:#DFE5ED; }
+@media(max-width:640px){ .block-container{padding-left:.8rem;padding-right:.8rem;} .hero{padding:20px;} }
+</style>
+""", unsafe_allow_html=True)
 
 performance = monthly_performance()
 months = list(performance["Month"].drop_duplicates())
-
-if not months:
-    st.error("No demonstration data available.")
-    st.stop()
-
-
-# --------------------------------------------------
-# NAVIGATION
-# --------------------------------------------------
+ops = operational_snapshot()
+risks = risk_register()
 
 with st.sidebar:
-    st.title("Service Governance")
-    st.caption("Executive Cockpit")
-
-    screen = st.radio(
-        "Select a view",
-        [
-            "Executive Scorecard",
-            "Monthly SLA & KPI Trends",
-        ],
-    )
-
+    st.markdown("## ◈ SERVICE GOVERNANCE")
+    st.caption("EXECUTIVE COCKPIT")
     st.divider()
-    st.caption("Synthetic demonstration data")
-    st.caption("No live enterprise systems connected.")
-
-
-# --------------------------------------------------
-# SCREEN 1: EXECUTIVE SCORECARD
-# --------------------------------------------------
-
-if screen == "Executive Scorecard":
-
-    selected_month = months[-1]
-
-    st.title("Service Delivery Executive Cockpit")
-
-    st.markdown(
-        f"**Executive scorecard** · Reporting month: "
-        f"**{selected_month}**"
+    page = st.radio(
+        "WORKSPACE",
+        ["Executive overview", "Operational governance", "SLA & service trends", "Risk & action register"],
+        label_visibility="visible",
     )
-
-    st.markdown(
-        '<p class="section-note">'
-        'A single view of service health, delivery performance '
-        'and areas requiring leadership attention.'
-        '</p>',
-        unsafe_allow_html=True,
-    )
-
-    monthly_scorecard = scorecard(
-        performance,
-        selected_month,
-    )
-
-    rating_counts = monthly_scorecard["Rating"].value_counts()
-
-    green_count = int(rating_counts.get("Green", 0))
-    amber_count = int(rating_counts.get("Amber", 0))
-    red_count = int(rating_counts.get("Red", 0))
-
-    st.subheader("Executive summary")
-
-    c1, c2, c3, c4 = st.columns(4)
-
-    c1.metric("Services monitored", len(monthly_scorecard))
-    c2.metric("Green services", green_count)
-    c3.metric("Amber services", amber_count)
-    c4.metric("Red services", red_count)
-
-    st.subheader("Service health")
-
-    st.caption(
-        "Services are ordered from highest to lowest concern."
-    )
-
-    for _, row in monthly_scorecard.iterrows():
-
-        rating = str(row["Rating"])
-        rating_class = rating.lower()
-
-        service_name = html.escape(str(row["Service"]))
-        owner = html.escape(str(row["Owner"]))
-
-        service_html = f"""
-        <div class="service-card {rating_class}">
-            <div class="service-name">{service_name}</div>
-            <div class="service-owner">
-                Accountable owner: {owner}
-            </div>
-            <span class="status-pill status-{rating_class}">
-                {rating.upper()}
-            </span>
-            <div class="service-values">
-                Availability:
-                <strong>{float(row['Availability (%)']):.2f}%</strong>
-                &nbsp; · &nbsp;
-                SLA met:
-                <strong>{float(row['SLA Met (%)']):.1f}%</strong>
-                &nbsp; · &nbsp;
-                Major incidents:
-                <strong>{int(row['Major Incidents'])}</strong>
-            </div>
-        </div>
-        """
-
-        st.markdown(
-            textwrap.dedent(service_html).strip(),
-            unsafe_allow_html=True,
-        )
-
-    st.subheader("Leadership attention")
-
-    attention_rows = monthly_scorecard[
-        monthly_scorecard["Rating"].isin(["Red", "Amber"])
-    ]
-
-    if attention_rows.empty:
-
-        st.success("No amber or red services.")
-
-    else:
-
-        for _, row in attention_rows.iterrows():
-
-            reasons = []
-
-            availability = float(row["Availability (%)"])
-            sla = float(row["SLA Met (%)"])
-            incidents = int(row["Major Incidents"])
-
-            if availability < 99.85:
-                reasons.append(
-                    f"Availability below red threshold: "
-                    f"{availability:.2f}%"
-                )
-            elif availability < 99.90:
-                reasons.append(
-                    f"Availability below green target: "
-                    f"{availability:.2f}%"
-                )
-
-            if sla < 90:
-                reasons.append(
-                    f"SLA below red threshold: {sla:.1f}%"
-                )
-            elif sla < 95:
-                reasons.append(
-                    f"SLA below green target: {sla:.1f}%"
-                )
-
-            if incidents >= 2:
-                reasons.append(
-                    f"{incidents} major incidents recorded"
-                )
-            elif incidents == 1:
-                reasons.append("1 major incident recorded")
-
-            message = (
-                f"**{row['Service']} — {row['Rating']}**  \n"
-                f"Owner: {row['Owner']}  \n"
-                f"Leadership review: {'; '.join(reasons)}."
-            )
-
-            if row["Rating"] == "Red":
-                st.error(message)
-            else:
-                st.warning(message)
-
     st.divider()
+    st.caption("DEMO ENVIRONMENT")
+    st.caption("Synthetic data · No live enterprise connections")
+    st.caption("Portfolio prototype")
 
-    st.caption(
-        "RAG ratings follow services/scorecard.py. "
-        "All figures are synthetic demonstration data."
-    )
+if page == "Executive overview":
+    month = months[-1]
+    board = scorecard(performance, month)
+    counts = board["Rating"].value_counts()
+    green, amber, red = (int(counts.get(x, 0)) for x in ["Green", "Amber", "Red"])
+    st.markdown('<div class="eyebrow">Leadership workspace / Monthly service review</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="hero"><h1>Service Delivery Executive Cockpit</h1><p>One view of service health, operational control and leadership priorities · Reporting period: {month}</p></div>', unsafe_allow_html=True)
+    a,b,c,d = st.columns(4)
+    a.metric("Services monitored", len(board))
+    b.metric("Green services", green)
+    c.metric("Amber services", amber)
+    d.metric("Red services", red)
+    st.markdown("### Enterprise service health")
+    st.caption("RAG status reflects the worst of availability, SLA achievement and major-incident thresholds.")
+    left,right = st.columns([1.25,1])
+    with left:
+        for _, r in board.iterrows():
+            status = str(r["Rating"])
+            color = {"Green":"#1D925B","Amber":"#C58A17","Red":"#C34444"}[status]
+            st.markdown(f"""
+            <div style="background:white;border:1px solid #E1E7EF;border-left:5px solid {color};border-radius:12px;padding:13px 16px;margin:0 0 10px">
+            <div style="display:flex;justify-content:space-between;gap:10px"><b style="color:#17243A">{r['Service']}</b><b style="color:{color}">{status.upper()}</b></div>
+            <div style="color:#718096;font-size:.82rem;margin:4px 0 9px">Accountable owner: {r['Owner']}</div>
+            <div style="color:#344258;font-size:.88rem">Availability <b>{r['Availability (%)']:.2f}%</b> &nbsp;·&nbsp; SLA <b>{r['SLA Met (%)']:.1f}%</b> &nbsp;·&nbsp; Major incidents <b>{int(r['Major Incidents'])}</b></div>
+            </div>""", unsafe_allow_html=True)
+    with right:
+        st.markdown("#### Operational pulse")
+        x,y = st.columns(2)
+        x.metric("Open incidents", ops["open_incidents"])
+        y.metric("Open backlog", ops["backlog"])
+        x.metric("P1 / P2 incidents", ops["p1_p2"])
+        y.metric("Items over 7 days", ops["aged_over_7"])
+        st.markdown("#### Leadership focus")
+        st.warning("Payments: SLA and availability are below target. Review recovery plan, repeat-incident drivers and accountable actions.")
+        st.info("Reporting: sustained improvement is visible. Validate that the improvement is stable and controls are embedded.")
+    st.markdown("### Decisions and follow-through")
+    st.dataframe(risks[["ID","Risk / action","Owner","Priority","Due","Status"]], hide_index=True, use_container_width=True)
+    st.caption("All values shown are fictional and generated for demonstration. RAG thresholds are defined in services/scorecard.py.")
 
+elif page == "Operational governance":
+    render_governance(ops)
 
-# --------------------------------------------------
-# SCREEN 2: MONTHLY SLA & KPI TRENDS
-# --------------------------------------------------
-
-elif screen == "Monthly SLA & KPI Trends":
-
+elif page == "SLA & service trends":
     render_trends(performance)
+
+elif page == "Risk & action register":
+    render_risk_register(risks)
