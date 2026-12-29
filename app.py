@@ -1,4 +1,4 @@
-"""Service Delivery Executive Cockpit — synthetic portfolio demonstration."""
+"""Service Delivery Executive Cockpit — enterprise-style synthetic portfolio demo."""
 import streamlit as st
 
 from data.demo_data import monthly_performance
@@ -7,99 +7,87 @@ from services.scorecard import scorecard
 from screens.trends import render_trends
 from screens.governance import render_governance, render_risk_register
 
-st.set_page_config(
-    page_title="Service Delivery | Executive Cockpit",
-    page_icon="📊",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+st.set_page_config(page_title="Service Delivery | Executive Cockpit", page_icon="◈", layout="wide", initial_sidebar_state="collapsed")
 
 st.markdown("""
 <style>
-.stApp { background: #F4F6FA; color: #17243A; }
-.block-container { max-width: 1440px; padding-top: 1.5rem; padding-bottom: 3rem; }
-h1,h2,h3 { color: #14243B !important; letter-spacing: -.02em; }
-[data-testid="stMetric"] { background:#fff; border:1px solid #DFE5ED; border-radius:13px; padding:16px 18px; box-shadow:0 2px 8px rgba(20,36,59,.035); }
-[data-testid="stMetricLabel"] { color:#617087 !important; }
-[data-testid="stMetricValue"] { color:#14243B !important; font-weight:750; }
-[data-testid="stSidebar"] { background:#101D32; }
-[data-testid="stSidebar"] * { color:#E9EFF8; }
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color:#B9C6D8; }
-.eyebrow { color:#52708F; font-size:.76rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; margin-bottom:.35rem; }
-.subtle { color:#68778C; font-size:.92rem; }
-.hero { background:linear-gradient(115deg,#142A48,#1D4567); color:#fff; padding:25px 28px; border-radius:16px; margin:0 0 22px; }
-.hero h1 { color:#fff !important; margin:0 0 6px; font-size:2rem; }
-.hero p { color:#D5E3F2; margin:0; }
-.section-card { background:#fff; border:1px solid #E1E7EF; border-radius:13px; padding:16px 18px; }
-div[data-testid="stDataFrame"] { border:1px solid #E1E7EF; border-radius:10px; overflow:hidden; }
-hr { border-color:#DFE5ED; }
-@media(max-width:640px){ .block-container{padding-left:.8rem;padding-right:.8rem;} .hero{padding:20px;} }
+:root{--navy:#10243D;--navy2:#183B5B;--teal:#0E9384;--ink:#172B43;--muted:#66778D;--line:#E1E8F0;--canvas:#F3F6FA}
+.stApp{background:var(--canvas);color:var(--ink)}
+.block-container{max-width:1480px;padding:1.2rem 2rem 3rem}
+h1,h2,h3{color:var(--ink)!important;letter-spacing:-.025em}
+h1{font-weight:760}
+[data-testid="stMetric"]{background:linear-gradient(145deg,#fff,#FBFCFE);border:1px solid var(--line);border-radius:15px;padding:17px 18px;box-shadow:0 5px 18px rgba(16,36,61,.045);min-height:112px}
+[data-testid="stMetricLabel"]{color:var(--muted)!important;font-weight:600}
+[data-testid="stMetricValue"]{color:var(--navy)!important;font-weight:780}
+[data-testid="stMetricDelta"]{font-size:.78rem}
+div[data-testid="stRadio"]>label{display:none}
+div[data-testid="stRadio"] div[role="radiogroup"]{gap:7px;background:#E8EDF4;border:1px solid #DCE4ED;border-radius:13px;padding:5px;flex-wrap:wrap}
+div[data-testid="stRadio"] div[role="radiogroup"] label{background:transparent;border-radius:9px;padding:8px 14px;margin:0;color:#52647A;font-weight:650}
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked){background:#fff;color:#123451;box-shadow:0 2px 7px rgba(16,36,61,.10)}
+div[data-testid="stRadio"] div[role="radiogroup"] label p{font-size:.88rem}
+.hero{background:linear-gradient(112deg,#10243D 0%,#174665 68%,#087E80 130%);border-radius:19px;padding:25px 29px;color:#fff;box-shadow:0 10px 28px rgba(16,36,61,.12);margin:8px 0 21px}
+.hero h1{color:#fff!important;font-size:clamp(1.55rem,3vw,2.15rem);margin:0 0 5px}
+.hero p{color:#D8E7F1;margin:0;font-size:.96rem}
+.eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#4D7893;margin-bottom:5px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
+.brand{font-weight:850;color:#10243D;letter-spacing:.04em;font-size:.9rem}
+.demo-tag{display:inline-block;background:#E4F3F1;color:#126D67;border:1px solid #C9E7E2;border-radius:99px;padding:5px 10px;font-size:.72rem;font-weight:750}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px;box-shadow:0 3px 14px rgba(16,36,61,.035)}
+.service-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin:0 0 10px;box-shadow:0 3px 12px rgba(16,36,61,.035)}
+.service-title{font-weight:750;color:#17324E}
+.muted{color:var(--muted);font-size:.82rem}
+.status{font-size:.7rem;font-weight:850;letter-spacing:.07em;padding:5px 9px;border-radius:99px}
+.status-green{background:#E0F4E9;color:#187348}.status-amber{background:#FFF2D7;color:#95620A}.status-red{background:#FCE6E5;color:#A63C3B}
+div[data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.stPlotlyChart{background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px}
+[data-testid="stAlert"]{border-radius:12px}
+hr{border-color:var(--line)}
+@media(max-width:720px){.block-container{padding:.8rem .8rem 2rem}.hero{padding:20px}.topline{align-items:flex-start;flex-direction:column}div[data-testid="stRadio"] div[role="radiogroup"]{gap:4px}div[data-testid="stRadio"] div[role="radiogroup"] label{padding:7px 9px}}
 </style>
 """, unsafe_allow_html=True)
 
-performance = monthly_performance()
-months = list(performance["Month"].drop_duplicates())
-ops = operational_snapshot()
-risks = risk_register()
+performance=monthly_performance()
+months=list(performance["Month"].drop_duplicates())
+ops=operational_snapshot()
+risks=risk_register()
 
-with st.sidebar:
-    st.markdown("## ◈ SERVICE GOVERNANCE")
-    st.caption("EXECUTIVE COCKPIT")
-    st.divider()
-    page = st.radio(
-        "WORKSPACE",
-        ["Executive overview", "Operational governance", "SLA & service trends", "Risk & action register"],
-        label_visibility="visible",
-    )
-    st.divider()
-    st.caption("DEMO ENVIRONMENT")
-    st.caption("Synthetic data · No live enterprise connections")
-    st.caption("Portfolio prototype")
+st.markdown('<div class="topline"><div class="brand">◈  SERVICE DELIVERY INTELLIGENCE</div><span class="demo-tag">DEMONSTRATION WORKSPACE · SYNTHETIC DATA</span></div>',unsafe_allow_html=True)
+page=st.radio("Workspace",["Executive overview","Operational governance","SLA & service trends","Risk & action register"],horizontal=True,label_visibility="collapsed")
 
-if page == "Executive overview":
-    month = months[-1]
-    board = scorecard(performance, month)
-    counts = board["Rating"].value_counts()
-    green, amber, red = (int(counts.get(x, 0)) for x in ["Green", "Amber", "Red"])
-    st.markdown('<div class="eyebrow">Leadership workspace / Monthly service review</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="hero"><h1>Service Delivery Executive Cockpit</h1><p>One view of service health, operational control and leadership priorities · Reporting period: {month}</p></div>', unsafe_allow_html=True)
-    a,b,c,d = st.columns(4)
-    a.metric("Services monitored", len(board))
-    b.metric("Green services", green)
-    c.metric("Amber services", amber)
-    d.metric("Red services", red)
-    st.markdown("### Enterprise service health")
-    st.caption("RAG status reflects the worst of availability, SLA achievement and major-incident thresholds.")
-    left,right = st.columns([1.25,1])
+if page=="Executive overview":
+    month=months[-1]
+    board=scorecard(performance,month)
+    counts=board["Rating"].value_counts()
+    green,amber,red=(int(counts.get(x,0)) for x in ["Green","Amber","Red"])
+    st.markdown(f'<div class="eyebrow">LEADERSHIP / MONTHLY SERVICE REVIEW</div><div class="hero"><h1>Service delivery at a glance</h1><p>Service health, operational control and leadership priorities · Reporting period: {month}</p></div>',unsafe_allow_html=True)
+    a,b,c,d=st.columns(4)
+    a.metric("Services monitored",len(board),help="Number of services represented in the latest reporting month.")
+    b.metric("Healthy services",green,delta="Green status",delta_color="normal")
+    c.metric("Watch list",amber,delta="Amber status",delta_color="off")
+    d.metric("Critical services",red,delta="Red status",delta_color="inverse")
+    st.markdown("### Service portfolio health")
+    st.caption("Each service inherits its worst rating across availability, SLA achievement and major incidents.")
+    left,right=st.columns([1.18,1],gap="large")
     with left:
-        for _, r in board.iterrows():
-            status = str(r["Rating"])
-            color = {"Green":"#1D925B","Amber":"#C58A17","Red":"#C34444"}[status]
-            st.markdown(f"""
-            <div style="background:white;border:1px solid #E1E7EF;border-left:5px solid {color};border-radius:12px;padding:13px 16px;margin:0 0 10px">
-            <div style="display:flex;justify-content:space-between;gap:10px"><b style="color:#17243A">{r['Service']}</b><b style="color:{color}">{status.upper()}</b></div>
-            <div style="color:#718096;font-size:.82rem;margin:4px 0 9px">Accountable owner: {r['Owner']}</div>
-            <div style="color:#344258;font-size:.88rem">Availability <b>{r['Availability (%)']:.2f}%</b> &nbsp;·&nbsp; SLA <b>{r['SLA Met (%)']:.1f}%</b> &nbsp;·&nbsp; Major incidents <b>{int(r['Major Incidents'])}</b></div>
-            </div>""", unsafe_allow_html=True)
+        for _,r in board.iterrows():
+            status=str(r["Rating"]); key=status.lower()
+            st.markdown(f'<div class="service-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="service-title">{r["Service"]}</span><span class="status status-{key}">{status.upper()}</span></div><div class="muted" style="margin:4px 0 12px">Accountable owner · {r["Owner"]}</div><div style="display:flex;gap:22px;flex-wrap:wrap;font-size:.86rem;color:#43566D"><span>Availability <b>{r["Availability (%)"]:.2f}%</b></span><span>SLA <b>{r["SLA Met (%)"]:.1f}%</b></span><span>Major incidents <b>{int(r["Major Incidents"])}</b></span></div></div>',unsafe_allow_html=True)
     with right:
         st.markdown("#### Operational pulse")
-        x,y = st.columns(2)
-        x.metric("Open incidents", ops["open_incidents"])
-        y.metric("Open backlog", ops["backlog"])
-        x.metric("P1 / P2 incidents", ops["p1_p2"])
-        y.metric("Items over 7 days", ops["aged_over_7"])
-        st.markdown("#### Leadership focus")
-        st.warning("Payments: SLA and availability are below target. Review recovery plan, repeat-incident drivers and accountable actions.")
-        st.info("Reporting: sustained improvement is visible. Validate that the improvement is stable and controls are embedded.")
-    st.markdown("### Decisions and follow-through")
-    st.dataframe(risks[["ID","Risk / action","Owner","Priority","Due","Status"]], hide_index=True, use_container_width=True)
-    st.caption("All values shown are fictional and generated for demonstration. RAG thresholds are defined in services/scorecard.py.")
-
-elif page == "Operational governance":
+        x,y=st.columns(2)
+        x.metric("Open incidents",ops["open_incidents"])
+        y.metric("Open backlog",ops["backlog"])
+        x.metric("P1 / P2",ops["p1_p2"],delta="Priority exposure",delta_color="inverse")
+        y.metric("Backlog > 7 days",ops["aged_over_7"],delta=f'{ops["aged_over_7"]/ops["backlog"]:.0%} of backlog',delta_color="inverse")
+        st.markdown("#### Leadership priorities")
+        st.warning("**Payments** — SLA and availability are below target. Review the recovery plan, repeat-incident drivers and accountable actions.")
+        st.info("**Reporting** — performance has improved across the period. Validate that recovery controls are sustained.")
+    st.markdown("### Governance actions")
+    st.dataframe(risks[["ID","Risk / action","Owner","Priority","Due","Status"]],hide_index=True,use_container_width=True)
+    st.caption("Fictional demonstration values. No production or employer data is used.")
+elif page=="Operational governance":
     render_governance(ops)
-
-elif page == "SLA & service trends":
+elif page=="SLA & service trends":
     render_trends(performance)
-
-elif page == "Risk & action register":
+else:
     render_risk_register(risks)
