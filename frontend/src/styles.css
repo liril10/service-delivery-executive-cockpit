@@ -49,3 +49,126 @@ button{font-family:inherit}.navitem,.servicerow,.incident,.servicecard,.complete
  .auditrow{align-items:flex-start}
  .auditrow time{max-width:100px}
 }
+
+
+/* Nexus visual refresh: richer enterprise colour, depth and hierarchy */
+:root{
+  --nexus-cyan:#43d9f5;
+  --nexus-blue:#5688ff;
+  --nexus-violet:#a78bfa;
+  --nexus-green:#34d399;
+  --nexus-amber:#fbbf24;
+  --nexus-rose:#fb7185;
+}
+.shell{
+  background:
+    radial-gradient(ellipse at 78% -10%,rgba(65,105,225,.20),transparent 34%),
+    radial-gradient(ellipse at 4% 35%,rgba(20,184,166,.09),transparent 30%),
+    #080e1b;
+}
+.sidebar{background:linear-gradient(180deg,#101b31 0%,#0b1424 65%,#10172a 100%);border-right-color:#263753}
+.brandmark{background:linear-gradient(135deg,#2563eb,#7c3aed 58%,#06b6d4);border:0;color:white;box-shadow:0 7px 24px #4f46e555}
+.brand b span{color:#58d7ff}
+.workspace{background:linear-gradient(110deg,#172a48,#17223c);border-color:#34496c}
+.wsicon{background:linear-gradient(135deg,#254a80,#493a80);color:#d9e8ff}
+.navitem{color:#9aaac2}
+.navitem:hover{background:#1a2b49;color:#fff}
+.navitem.selected{color:#fff;background:linear-gradient(100deg,#244b8b 0%,#253b70 55%,#253052 100%);box-shadow:inset 3px 0 #5ee5f5,0 5px 18px #142c5555}
+.system{background:linear-gradient(135deg,#102b38,#14223b);border-color:#28546a}
+.system>div i,.live i,.chartfoot i{background:#42e6bd;box-shadow:0 0 12px #42e6bd}
+.topbar{background:rgba(13,22,40,.88);border-bottom-color:#263550;backdrop-filter:blur(16px)}
+.content{padding-top:36px}
+.eyebrow span{color:#5ee5f5}
+.heading h1{letter-spacing:-1.1px}
+.hero{
+  border:1px solid #365d91;
+  background:
+    radial-gradient(ellipse at 78% 38%,rgba(44,190,214,.34),transparent 30%),
+    radial-gradient(ellipse at 92% 90%,rgba(124,58,237,.28),transparent 34%),
+    linear-gradient(112deg,#142c52 0%,#17385b 48%,#173b50 100%);
+  box-shadow:0 18px 48px #02081788,inset 0 1px #ffffff12;
+}
+.herotag{color:#70e8f5}
+.herocopy h2 span{color:#65e5ee}
+.hero button{background:linear-gradient(100deg,#2563eb,#0e9eae);border-color:#58d9ed;color:white;box-shadow:0 5px 18px #0e749055}
+.ring{border-color:#7dd3fc44}
+.r2{border-color:#67e8f977}
+.core{background:radial-gradient(circle at 35% 30%,#287d9a,#25366a 72%);border-color:#6ee7f9;box-shadow:0 0 48px #38bdf855,0 0 90px #6366f133}
+.float{background:#101c35ed;border-color:#42618c;box-shadow:0 8px 22px #02081766}
+.metrics{gap:14px}
+.metric{
+  position:relative;overflow:hidden;
+  background:linear-gradient(145deg,#172640 0%,#111c32 68%,#111b2b 100%);
+  border:1px solid #2c4164;border-radius:14px;
+  box-shadow:0 9px 24px #02081733,inset 0 1px #ffffff08;
+}
+.metric:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--metric-accent,#43d9f5)}
+.metric:after{content:"";position:absolute;width:105px;height:105px;right:-42px;top:-48px;border-radius:50%;background:var(--metric-glow,#43d9f5);opacity:.10;filter:blur(2px)}
+.metric:nth-child(1){--metric-accent:#43d9f5;--metric-glow:#43d9f5}
+.metric:nth-child(2){--metric-accent:#34d399;--metric-glow:#34d399}
+.metric:nth-child(3){--metric-accent:#fb7185;--metric-glow:#fb7185}
+.metric:nth-child(4){--metric-accent:#a78bfa;--metric-glow:#a78bfa}
+.metric:hover{transform:translateY(-2px);border-color:#5877a8;box-shadow:0 14px 30px #02081766}
+.metricicon{width:34px;height:34px;border-radius:10px;background:#173b59;color:var(--metric-accent);box-shadow:inset 0 0 0 1px #ffffff0b}
+.metric strong{font-size:27px;color:#f4f8ff}
+.metricfoot .positive{color:#4ee2b5}
+.metricfoot .negative{color:#ffbd69}
+.panel{
+  background:linear-gradient(145deg,#15243b 0%,#111c30 72%,#111a2b 100%);
+  border-color:#2a3e60;border-radius:14px;
+  box-shadow:0 10px 28px #0208172b,inset 0 1px #ffffff08;
+}
+.panel:hover{border-color:#48658e;box-shadow:0 14px 34px #02081755}
+.panelhead{color:#9aafd0}
+.panel h3,.sectionhead h3{color:#f1f6ff}
+.legend{color:#b4c5dc}
+.legend i{background:#43d9f5;box-shadow:0 0 9px #43d9f566}
+.legend .violet i{background:#a78bfa;box-shadow:0 0 9px #a78bfa66}
+.chartfoot{border-color:#2a3d5c}
+.chartfoot b{color:#62e8c2}
+.donut{background:conic-gradient(#34d399 0 50%,#fbbf24 50% 75%,#fb7185 75% 100%);box-shadow:0 0 25px #34d39918}
+.serviceicon.healthy{background:#123f3b;color:#50e0b7}
+.serviceicon.watch{background:#4b391d;color:#ffd071}
+.serviceicon.critical{background:#51283b;color:#ff8297}
+.status.healthy{background:#123f3b;color:#65e8c2}
+.status.watch{background:#4b391d;color:#ffd071}
+.status.critical{background:#51283b;color:#ff91a3}
+.link,.actionfooter{color:#5ee5f5}
+.servicecard{
+  background:linear-gradient(145deg,#172943,#121d32 72%,#18203a);
+  border-color:#30496e;box-shadow:0 8px 22px #02081733;
+}
+.servicecard:nth-child(1){border-top:2px solid #fb7185}
+.servicecard:nth-child(2){border-top:2px solid #34d399}
+.servicecard:nth-child(3){border-top:2px solid #fbbf24}
+.servicecard:nth-child(4){border-top:2px solid #60a5fa}
+.servicecard:hover{border-color:#6c8cbb;box-shadow:0 16px 34px #02081766}
+.servicecard h3{color:#f5f8ff}
+.servicecardstats{border-color:#304361}
+.servicecardstats b{color:#fff}
+.progress{background:#293a57}
+.progress i{background:linear-gradient(90deg,#3b82f6,#22d3ee 55%,#34d399)}
+.principles .infotile{background:linear-gradient(145deg,#172943,#111d32);border-color:#304665}
+.principles .infotile>span{background:#1b3c63;color:#65d9fa}
+.riskcard{background:linear-gradient(145deg,#182943,#111d31);border-color:#304665}
+.riskcard h3{color:#f5f8ff}
+.actionicon.critical{background:#51283b;color:#ff91a3}
+.actionicon.warning{background:#4b391d;color:#ffd071}
+.actionicon.info{background:#193b65;color:#8dc8ff}
+.badge{color:#ffd071;background:#4b391d}
+.due{color:#ffd071;background:#44351f}
+.priority.p1{background:#51283b;color:#ff9bac}
+.priority.p2{background:#4b391d;color:#ffd071}
+.priority.p3{background:#193b65;color:#9bcaff}
+.modal{background:linear-gradient(145deg,#1a2d4a,#101b30);border-color:#46658d}
+.modalhead button{background:#203553;border-color:#3c567b}
+.complete{border-color:#277b70;background:#10483f;color:#70f0d0}
+footer{color:#8498b5}
+@media(max-width:680px){
+  .content{padding-top:22px}
+  .metric{border-radius:12px}
+  .metric strong{font-size:23px}
+  .hero{background:
+    radial-gradient(ellipse at 95% 15%,rgba(44,190,214,.25),transparent 35%),
+    linear-gradient(112deg,#142c52,#173b50)}
+}
