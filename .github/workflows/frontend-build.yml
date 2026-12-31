@@ -1,7 +1,7 @@
 name: Frontend build
 on:
   push:
-    branches: [redesign/executive-cockpit-v2]
+    branches: [redesign/executive-cockpit-v2, hardening/stage-1-portfolio]
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-build.yml"
