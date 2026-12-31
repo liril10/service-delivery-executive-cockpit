@@ -172,3 +172,104 @@ footer{color:#8498b5}
     radial-gradient(ellipse at 95% 15%,rgba(44,190,214,.25),transparent 35%),
     linear-gradient(112deg,#142c52,#173b50)}
 }
+
+
+/* Mobile readability pass: iPhone-sized screens */
+@media(max-width:680px){
+  body{font-size:14px}
+  .content{padding:22px 16px 28px}
+  .heading{margin-bottom:18px}
+  .heading h1{font-size:25px;line-height:1.2}
+  .heading p{font-size:12px;line-height:1.6;max-width:100%}
+  .eyebrow,.navlabel{font-size:10px;letter-spacing:1.1px}
+  .hero{padding:21px 18px 45px;min-height:258px;border-radius:15px}
+  .herotag{font-size:10px}
+  .herocopy h2{font-size:23px;line-height:1.3}
+  .herocopy p{font-size:12px;line-height:1.65;max-width:100%}
+  .hero button{font-size:11px;padding:10px 13px}
+  .herometa{font-size:9px;gap:7px}
+  .sectionhead{margin:25px 0 13px}
+  .sectionhead h3,.panel h3{font-size:16px}
+  .sectionhead>small{font-size:9px}
+  .metrics{gap:10px}
+  .metric{min-height:119px;padding:14px 13px;border-radius:13px}
+  .metrictop{font-size:10px;gap:6px;line-height:1.35}
+  .metricicon{width:31px;height:31px;flex:none}
+  .metric strong{font-size:25px;margin:11px 0 6px}
+  .metricfoot{font-size:9px;line-height:1.4;flex-wrap:wrap}
+  .metricfoot small{font-size:8px}
+  .grid,.bottomgrid{gap:12px;margin-top:12px}
+  .panel{padding:16px 14px;border-radius:13px}
+  .panelhead{font-size:10px}
+  .legend{font-size:10px;gap:14px;flex-wrap:wrap}
+  .chart{height:175px}
+  .chart.tall{height:225px}
+  .healthsummary{gap:20px;padding:16px 5px}
+  .healthlegend{gap:11px}
+  .healthlegend span{font-size:11px}
+  .servicerow{gap:10px;padding:12px 2px}
+  .serviceinfo b,.servicesla b{font-size:11px}
+  .serviceinfo small,.servicesla small{font-size:9px;line-height:1.4}
+  .status,.priority,.badge,.due{font-size:9px;padding:5px 7px}
+  .tools{margin:14px 0 10px;gap:8px;flex-wrap:wrap}
+  .searchbox{min-height:38px;padding:8px 10px}
+  .searchbox input{font-size:11px}
+  .tools select,.darkselect{min-height:38px;font-size:11px}
+  .incident{padding:13px 4px;gap:8px}
+  .incident>div b{font-size:10px;line-height:1.4}
+  .incident small{font-size:9px;line-height:1.45}
+  .incident .istatus{font-size:9px}
+  .servicecards,.principles,.riskcards{gap:11px}
+  .servicecard{padding:16px;border-radius:13px}
+  .servicecard h3{font-size:17px}
+  .servicecard>small,.servicecardfoot{font-size:10px;line-height:1.45}
+  .servicecardstats{gap:10px;padding:15px 0}
+  .servicecardstats b{font-size:20px}
+  .servicecardstats small{font-size:10px;line-height:1.4}
+  .sla-row{grid-template-columns:100px minmax(0,1fr) 43px;gap:9px;padding:14px 0}
+  .sla-row>div:first-child b,.sla-row strong{font-size:10px}
+  .sla-row small{font-size:9px;line-height:1.4}
+  .progress{height:8px}
+  .riskcard{padding:16px}
+  .riskcard h3{font-size:14px}
+  .riskmeta{font-size:10px;gap:18px}
+  .riskcard p{font-size:11px;line-height:1.6}
+  .infotile b{font-size:11px}
+  .infotile p{font-size:10px;line-height:1.6}
+  .action b{font-size:11px}
+  .action p{font-size:10px;line-height:1.5}
+  .action small{font-size:8px}
+  .actiontablerow{gap:10px;padding:14px 3px}
+  .actiontablerow>div b{font-size:11px}
+  .actiontablerow>div small,.actiontablerow>span{font-size:9px;line-height:1.45}
+  .complete{font-size:10px;padding:8px 10px}
+  .auditintro{font-size:11px;line-height:1.5}
+  .auditrow{gap:10px;padding:13px 2px}
+  .auditrow b{font-size:11px;line-height:1.4}
+  .auditrow small{font-size:9px;line-height:1.45}
+  .auditrow time{font-size:8px}
+  .formgrid label,.noteform label{font-size:11px}
+  .formgrid input,.formgrid select,.noteform textarea{font-size:14px;padding:11px}
+  .modal{padding:18px;max-height:86vh}
+  .modalhead h2{font-size:19px}
+  .modaldesc{font-size:12px;line-height:1.65}
+  .modalmetrics small{font-size:10px}
+  .modalmetrics b{font-size:18px}
+  .modalblock{font-size:11px;line-height:1.45}
+  .nextstep b{font-size:11px}
+  .nextstep p{font-size:11px;line-height:1.6}
+  .link,.actionfooter{font-size:10px}
+  footer{font-size:8px;line-height:1.5;padding-top:18px}
+}
+@media(max-width:390px){
+  .content{padding-left:13px;padding-right:13px}
+  .metrics{gap:8px}
+  .metric{padding:12px 10px;min-height:116px}
+  .metric strong{font-size:23px}
+  .metrictop{font-size:9px}
+  .metricfoot{font-size:8px}
+  .hero{padding-left:15px;padding-right:15px}
+  .herocopy h2{font-size:21px}
+  .panel{padding-left:12px;padding-right:12px}
+  .sla-row{grid-template-columns:88px minmax(0,1fr) 40px;gap:7px}
+}
